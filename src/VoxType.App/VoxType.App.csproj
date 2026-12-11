@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <!-- WinForms is only here for the tray icon (NotifyIcon). -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>Dhun</AssemblyName>
+    <!-- Drawn by IconFactory; docs/architecture.md has the command that regenerates it. -->
+    <ApplicationIcon>Assets\Dhun.ico</ApplicationIcon>
+    <RootNamespace>VoxType.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Program.Main, so the installer's hooks run before WPF starts. -->
+    <StartupObject>VoxType.App.Program</StartupObject>
+    <!-- WFO0003 is WinForms advice; this is a WPF app, which enables per-monitor DPI through the manifest. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WPF and WinForms share type names (Application, Clipboard, MessageBox, Color). Keep WinForms out of global usings. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="VoxType.Core.Diagnostics" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\VoxType.Core\VoxType.Core.csproj" />
+    <!-- Private mode: Parakeet and S1-mini on this PC. -->
+    <ProjectReference Include="..\VoxType.Local\VoxType.Local.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- WASAPI captures by endpoint ID and opens faster; WinMM stays as the fallback for drivers WASAPI won't open. -->
+    <PackageReference Include="NAudio.Wasapi" Version="3.1.0" />
+    <PackageReference Include="NAudio.WinMM" Version="3.1.0" />
+    <!-- The installer (scripts/package/build.ps1 packs Dhun-win-Setup.exe): its hooks run from Program.Main. -->
+    <PackageReference Include="Velopack" Version="1.2.161" />
+  </ItemGroup>
+
+</Project>

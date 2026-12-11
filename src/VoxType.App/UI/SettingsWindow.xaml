@@ -1,0 +1,866 @@
+<Window x:Class="VoxType.App.UI.SettingsWindow"
+        x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:settings="clr-namespace:VoxType.Core.Settings;assembly=VoxType.Core"
+        Title="Dhun"
+        Width="880"
+        Height="640"
+        ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource CanvasBg}"
+        Foreground="{DynamicResource TextPrimary}"
+        FontFamily="{StaticResource UiFont}"
+        FontSize="14"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Ideal"
+        KeyDown="OnWindowKeyDown">
+    <!-- WindowChrome is set in code: on Windows 11 it extends the frame under the sidebar, so Mica shows through. -->
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="232" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border x:Name="Sidebar" Background="{DynamicResource SidebarBg}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,19,0,24">
+                    <Viewbox Width="22" Height="22">
+                        <Canvas Width="32" Height="32">
+                            <Path Data="{StaticResource MarkBeakShape}" Fill="{DynamicResource MarkBeak}" />
+                            <Path Data="{StaticResource MarkHead}" Fill="{DynamicResource MarkBody}" />
+                        </Canvas>
+                    </Viewbox>
+                    <TextBlock Text="Dhun" FontFamily="{StaticResource DisplayFont}" FontSize="16" FontWeight="SemiBold"
+                               Margin="10,0,0,1" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Margin="12,0">
+                    <RadioButton x:Name="NavHome" Style="{StaticResource NavItem}" Tag="&#xE80F;" Content="Home" Checked="OnNavigate" />
+                    <RadioButton x:Name="NavDictation" Style="{StaticResource NavItem}" Tag="&#xED1E;" Content="Dictation" Checked="OnNavigate" />
+                    <RadioButton x:Name="NavShortcut" Style="{StaticResource NavItem}" Tag="&#xE765;" Content="Shortcut" Checked="OnNavigate" />
+                    <RadioButton x:Name="NavMicrophone" Style="{StaticResource NavItem}" Tag="&#xE720;" Content="Microphone" Checked="OnNavigate" />
+                    <RadioButton x:Name="NavDictionary" Style="{StaticResource NavItem}" Tag="&#xE82D;" Content="Dictionary" Checked="OnNavigate" />
+                    <RadioButton x:Name="NavHistory" Style="{StaticResource NavItem}" Tag="&#xE81C;" Content="History" Checked="OnNavigate" />
+                    <RadioButton x:Name="NavGeneral" Style="{StaticResource NavItem}" Tag="&#xE713;" Content="General" Checked="OnNavigate" />
+                    <RadioButton x:Name="NavAbout" Style="{StaticResource NavItem}" Tag="&#xE946;" Content="About" Checked="OnNavigate" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Pages -->
+        <Border Grid.Column="1" Background="{DynamicResource CanvasBg}" BorderBrush="{DynamicResource PaneLine}" BorderThickness="1,0,0,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="40" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- A hairline under the title bar once the page scrolls under it. -->
+                <Border x:Name="TitleLine" Height="1" VerticalAlignment="Bottom" Background="{DynamicResource Separator}" Opacity="0" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="OnMinimize" AutomationProperties.Name="Minimize" />
+                    <Button Style="{StaticResource CloseCaptionButton}" Content="&#xE8BB;" Click="OnClose" AutomationProperties.Name="Close" />
+                </StackPanel>
+
+                <ScrollViewer x:Name="PageScroller" Grid.Row="1" Style="{StaticResource OverlayScroller}" VerticalScrollBarVisibility="Auto"
+                              Padding="48,14,48,44" ScrollChanged="OnPageScrolled" Focusable="False">
+                    <Grid x:Name="Pages">
+
+                        <!-- Home -->
+                        <StackPanel x:Name="PageHome">
+                            <StackPanel x:Name="HomeReady">
+                                <WrapPanel>
+                                    <TextBlock Style="{StaticResource PageTitle}" Text="Hold" VerticalAlignment="Center" Margin="0,0,12,2" />
+                                    <ContentControl x:Name="HeroKey" Style="{StaticResource KeyLarge}" Content="Right Ctrl" Margin="0,0,12,0" />
+                                    <TextBlock Style="{StaticResource PageTitle}" Text="and talk." VerticalAlignment="Center" Margin="0,0,0,2" />
+                                </WrapPanel>
+                                <TextBlock Style="{StaticResource PageLead}" MaxWidth="480" HorizontalAlignment="Left" Margin="0,14,0,0"
+                                           Text="Let go, and your words are pasted where the cursor is, in any app. Double-tap the key for hands-free. Esc cancels." />
+                            </StackPanel>
+
+                            <StackPanel x:Name="HomeSetup" Visibility="Collapsed">
+                                <TextBlock Style="{StaticResource PageTitle}" Text="One step left" />
+                                <TextBlock Style="{StaticResource PageLead}" MaxWidth="480" HorizontalAlignment="Left"
+                                           Text="Pick how Dhun hears you. Private runs on this PC: free, nothing leaves it, one 1.1 GB download. Live and Economy use Google's Gemini with your own API key, which takes a minute to get." />
+                                <StackPanel Orientation="Horizontal" Margin="0,22,0,0">
+                                    <Button Style="{StaticResource PrimaryButton}" Content="Use Private mode" Click="OnUsePrivate" />
+                                    <Button Style="{StaticResource SecondaryButton}" Content="Add a Gemini key" Margin="10,0,0,0" Click="OnGoToKey" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <TextBlock Style="{StaticResource SectionLabel}" Text="Last 7 days" Margin="2,40,0,10" />
+                            <Border Style="{StaticResource Group}">
+                                <Grid Margin="0,18,0,17">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="20,0,12,0">
+                                        <TextBlock x:Name="StatDictations" Style="{StaticResource StatValue}" Text="0" />
+                                        <TextBlock Style="{StaticResource StatLabel}" Text="Dictations" />
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Width="1" Background="{DynamicResource Separator}" />
+                                    <StackPanel Grid.Column="2" Margin="20,0,12,0">
+                                        <TextBlock x:Name="StatWords" Style="{StaticResource StatValue}" Text="0" />
+                                        <TextBlock Style="{StaticResource StatLabel}" Text="Words" />
+                                    </StackPanel>
+                                    <Border Grid.Column="3" Width="1" Background="{DynamicResource Separator}" />
+                                    <StackPanel Grid.Column="4" Margin="20,0,12,0">
+                                        <TextBlock x:Name="StatTime" Style="{StaticResource StatValue}" Text="0 min" />
+                                        <TextBlock Style="{StaticResource StatLabel}" Text="Talking" />
+                                    </StackPanel>
+                                    <Border Grid.Column="5" Width="1" Background="{DynamicResource Separator}" />
+                                    <StackPanel Grid.Column="6" Margin="20,0,12,0">
+                                        <TextBlock x:Name="StatCost" Style="{StaticResource StatValue}" Text="$0.00" />
+                                        <TextBlock Style="{StaticResource StatLabel}" Text="Estimated cost" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <TextBlock x:Name="MonthNote" Style="{StaticResource Footnote}" />
+
+                            <TextBlock Style="{StaticResource SectionLabel}" Text="How Dhun is doing" />
+                            <Border Style="{StaticResource Group}">
+                                <StackPanel>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Text ready after you let go" />
+                                            <TextBlock x:Name="HealthSpeedNote" Style="{StaticResource RowNote}" />
+                                        </StackPanel>
+                                        <TextBlock x:Name="HealthSpeed" Grid.Column="1" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Mic ready when you pressed" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="A ready mic hears your first word. Settings > Microphone keeps it ready." />
+                                        </StackPanel>
+                                        <TextBlock x:Name="HealthMic" Grid.Column="1" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Rescued by the other engine" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="Dictations the other engine finished when the first failed or dropped words." />
+                                        </StackPanel>
+                                        <TextBlock x:Name="HealthRescued" Grid.Column="1" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Not pasted" />
+                                            <TextBlock x:Name="HealthMissedNote" Style="{StaticResource RowNote}" />
+                                        </StackPanel>
+                                        <TextBlock x:Name="HealthMissed" Grid.Column="1" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Your voice" />
+                                            <TextBlock x:Name="HealthVoiceNote" Style="{StaticResource RowNote}" />
+                                        </StackPanel>
+                                        <TextBlock x:Name="HealthVoice" Grid.Column="1" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Style="{StaticResource Footnote}" Text="The last 7 days, measured on this PC. Numbers only: none of what you said." />
+
+                            <TextBlock Style="{StaticResource SectionLabel}" Text="Engine" />
+                            <Border Style="{StaticResource Group}">
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                        <TextBlock x:Name="HomeEngineName" Style="{StaticResource RowTitle}" />
+                                        <TextBlock x:Name="HomeEngineNote" Style="{StaticResource RowNote}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Change" Click="OnGoToEngine"
+                                            AutomationProperties.Name="Change engine" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Dictation -->
+                        <StackPanel x:Name="PageDictation" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource PageTitle}" Text="Dictation" />
+                            <TextBlock Style="{StaticResource PageLead}" Text="How Dhun listens, and how your words come out." />
+
+                            <TextBlock Style="{StaticResource SectionLabel}" Text="Engine" />
+                            <Border Style="{StaticResource Group}">
+                                <StackPanel x:Name="EngineList" />
+                            </Border>
+                            <TextBlock Style="{StaticResource Footnote}"
+                                       Text="Costs are Google's paid-tier prices, for audio and text together. Google bills every second the key is held, pauses included. Private costs nothing: it runs on this PC." />
+
+                            <StackPanel x:Name="PrivatePanel" Visibility="Collapsed">
+                                <TextBlock Style="{StaticResource SectionLabel}" Text="Private mode" />
+                                <Border Style="{StaticResource Group}">
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock x:Name="PrivateStatus" Style="{StaticResource RowTitle}" Text="Not downloaded yet" />
+                                            <TextBlock x:Name="PrivateNote" Style="{StaticResource RowNote}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                                            <Button x:Name="PrivateDownloadButton" Style="{StaticResource PrimaryButton}" Content="Download" Click="OnPrivateDownload" />
+                                            <Button x:Name="PrivateRemoveButton" Style="{StaticResource SecondaryButton}" Content="Remove" Click="OnPrivateRemove" Visibility="Collapsed" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <TextBlock Style="{StaticResource Footnote}" TextWrapping="Wrap"
+                                           Text="Everything runs on this PC's processor: nothing you say is sent anywhere, and no key is needed. Speech recognition: NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0). Writing: &quot;S1-mini&quot; by &quot;Superwhisper&quot; (Apache-2.0). It can only write words you said, and every sentence is checked against what it heard. About 1.5 GB of memory while in use." />
+                            </StackPanel>
+
+                            <TextBlock Style="{StaticResource SectionLabel}" Text="Text" />
+                            <Border Style="{StaticResource Group}">
+                                <StackPanel>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Clean up speech" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="Removes filler words and false starts, and formats lists. Off keeps every word." />
+                                        </StackPanel>
+                                        <CheckBox x:Name="SmartBox" Grid.Column="1" Style="{StaticResource Switch}" Checked="OnChanged" Unchecked="OnChanged"
+                                                  AutomationProperties.Name="Clean up speech" />
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Language" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="English skips language detection." />
+                                        </StackPanel>
+                                        <Border Grid.Column="1" Style="{StaticResource SegmentTrack}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <RadioButton x:Name="LanguageDetect" Style="{StaticResource Segment}" GroupName="Language" Content="Detect" Checked="OnChanged" />
+                                                <RadioButton x:Name="LanguageEnglish" Style="{StaticResource Segment}" GroupName="Language" Content="English" Checked="OnChanged" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource SectionLabel}" Text="Pasting" />
+                            <Border Style="{StaticResource Group}">
+                                <StackPanel>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="One line in terminals" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="Pastes as a single line, so nothing runs by accident." />
+                                        </StackPanel>
+                                        <CheckBox x:Name="TerminalBox" Grid.Column="1" Style="{StaticResource Switch}" Checked="OnChanged" Unchecked="OnChanged"
+                                                  AutomationProperties.Name="One line in terminals" />
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Space after each dictation" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="Keeps the next dictation from running into this one." />
+                                        </StackPanel>
+                                        <CheckBox x:Name="TrailingSpaceBox" Grid.Column="1" Style="{StaticResource Switch}" Checked="OnChanged" Unchecked="OnChanged"
+                                                  AutomationProperties.Name="Space after each dictation" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource SectionLabel}" Text="Writing style" />
+                            <Border Style="{StaticResource Group}">
+                                <StackPanel>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Chat apps" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="Slack, Teams, WhatsApp, Discord" />
+                                        </StackPanel>
+                                        <Border Grid.Column="1" Style="{StaticResource SegmentTrack}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <RadioButton x:Name="ChatFormal" Style="{StaticResource Segment}" GroupName="ChatStyle" Content="Formal" Checked="OnChanged" />
+                                                <RadioButton x:Name="ChatCasual" Style="{StaticResource Segment}" GroupName="ChatStyle" Content="Casual" Checked="OnChanged" />
+                                                <RadioButton x:Name="ChatLowercase" Style="{StaticResource Segment}" GroupName="ChatStyle" Content="lowercase" Checked="OnChanged" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Email and documents" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="Outlook, Gmail, Word, Google Docs, Notion" />
+                                        </StackPanel>
+                                        <Border Grid.Column="1" Style="{StaticResource SegmentTrack}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <RadioButton x:Name="EmailFormal" Style="{StaticResource Segment}" GroupName="EmailStyle" Content="Formal" Checked="OnChanged" />
+                                                <RadioButton x:Name="EmailCasual" Style="{StaticResource Segment}" GroupName="EmailStyle" Content="Casual" Checked="OnChanged" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="AI assistants" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="ChatGPT, Claude, Gemini, Cursor" />
+                                        </StackPanel>
+                                        <Border Grid.Column="1" Style="{StaticResource SegmentTrack}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <RadioButton x:Name="AiPlain" Style="{StaticResource Segment}" GroupName="AiStyle" Content="As spoken" Checked="OnChanged" />
+                                                <RadioButton x:Name="AiPrompt" Style="{StaticResource Segment}" GroupName="AiStyle" Content="Prompt" Checked="OnChanged" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Style="{StaticResource Footnote}"
+                                       Text="Casual drops the period at the end of a message. Prompt turns rambling into a clear, organized request, in about half a second more." />
+
+                            <TextBlock Style="{StaticResource SectionLabel}" Text="Smart features" />
+                            <Border Style="{StaticResource Group}">
+                                <StackPanel>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Spelling from your screen" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="Names, email and web addresses near your cursor help Gemini spell them. Only those go to Google, never the text around them, never anything with a digit in it, and nothing from password fields, private windows or password managers." />
+                                        </StackPanel>
+                                        <CheckBox x:Name="ScreenHintsBox" Grid.Column="1" Style="{StaticResource Switch}" Checked="OnChanged" Unchecked="OnChanged"
+                                                  AutomationProperties.Name="Spelling from your screen" />
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Learn from your fixes" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="Fix a misheard word right after a paste, and Dhun adds the right spelling to your dictionary." />
+                                        </StackPanel>
+                                        <CheckBox x:Name="LearnBox" Grid.Column="1" Style="{StaticResource Switch}" Checked="OnChanged" Unchecked="OnChanged"
+                                                  AutomationProperties.Name="Learn from your fixes" />
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Fix that by voice" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="Right after a paste, say “scratch that”, “change Tuesday to Wednesday”, “make it shorter” or “try that again”." />
+                                        </StackPanel>
+                                        <CheckBox x:Name="VoiceEditsBox" Grid.Column="1" Style="{StaticResource Switch}" Checked="OnChanged" Unchecked="OnChanged"
+                                                  AutomationProperties.Name="Fix that by voice" />
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Words at your cursor" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="The pill opens right under your text cursor instead of at the bottom of the screen." />
+                                        </StackPanel>
+                                        <CheckBox x:Name="PillAtCursorBox" Grid.Column="1" Style="{StaticResource Switch}" Checked="OnChanged" Unchecked="OnChanged"
+                                                  AutomationProperties.Name="Words at your cursor" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Shortcut -->
+                        <StackPanel x:Name="PageShortcut" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource PageTitle}" Text="Shortcut" />
+                            <TextBlock Style="{StaticResource PageLead}" Text="The key you hold to dictate. It works in every app." />
+
+                            <TextBlock Style="{StaticResource SectionLabel}" Text="Dictation key" />
+                            <Border Style="{StaticResource Group}">
+                                <StackPanel>
+                                    <RadioButton x:Name="RightCtrlOption" Style="{StaticResource ListOption}" GroupName="Trigger"
+                                                 Tag="{x:Static settings:TriggerKey.RightCtrl}" Checked="OnChanged">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Right Ctrl" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="Ctrl shortcuts keep working." />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <RadioButton x:Name="RightAltOption" Style="{StaticResource ListOption}" GroupName="Trigger"
+                                                 Tag="{x:Static settings:TriggerKey.RightAlt}" Checked="OnChanged">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Right Alt" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="Good on laptops without a Right Ctrl key." />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <RadioButton x:Name="CapsLockOption" Style="{StaticResource ListOption}" GroupName="Trigger"
+                                                 Tag="{x:Static settings:TriggerKey.CapsLock}" Checked="OnChanged">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Caps Lock" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="Easiest to reach. While Dhun runs, it no longer switches capitals." />
+                                        </StackPanel>
+                                    </RadioButton>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource SectionLabel}" Text="Gestures" />
+                            <Border Style="{StaticResource Group}">
+                                <StackPanel>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Dictate" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="Hold the key and talk. Let go to paste." />
+                                        </StackPanel>
+                                        <ContentControl x:Name="GestureHoldKey" Grid.Column="1" Style="{StaticResource Key}" Content="Right Ctrl" />
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Hands-free" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="Double-tap to start. Tap once more to finish." />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                            <ContentControl x:Name="GestureTapKey1" Style="{StaticResource Key}" Content="Right Ctrl" />
+                                            <ContentControl x:Name="GestureTapKey2" Style="{StaticResource Key}" Content="Right Ctrl" Margin="6,0,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Paste the last dictation again" />
+                                            <TextBlock Style="{StaticResource RowNote}" TextWrapping="Wrap" Text="Where the cursor is now, for one that went to the wrong place. Works with history off: it's kept in memory while Dhun runs, never on disk." />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                            <ContentControl Style="{StaticResource Key}" Content="Alt" />
+                                            <ContentControl x:Name="GesturePasteKey" Style="{StaticResource Key}" Content="Right Ctrl" Margin="6,0,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Cancel" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="Discards the dictation. Nothing is pasted." />
+                                        </StackPanel>
+                                        <ContentControl Grid.Column="1" Style="{StaticResource Key}" Content="Esc" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Style="{StaticResource Footnote}"
+                                       Text="Dhun never presses Enter, skips password fields, and won't paste if you switch windows." />
+                        </StackPanel>
+
+                        <!-- Microphone -->
+                        <StackPanel x:Name="PageMicrophone" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource PageTitle}" Text="Microphone" />
+                            <TextBlock Style="{StaticResource PageLead}" Text="Audio leaves this PC only while you dictate, and only to Google. Dhun saves none of it, except the Voice check recordings below." />
+
+                            <TextBlock Style="{StaticResource SectionLabel}" Text="Input" />
+                            <Border Style="{StaticResource Group}">
+                                <StackPanel>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource RowTitle}" Text="Microphone" VerticalAlignment="Center" />
+                                        <ComboBox x:Name="MicBox" Grid.Column="1" Width="280" SelectionChanged="OnChanged" AutomationProperties.Name="Microphone" />
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Test" />
+                                            <TextBlock x:Name="MicHint" Style="{StaticResource RowNote}" Text="Speak, and the bar should follow your voice." />
+                                            <Border x:Name="MicLevelTrack" Height="4" CornerRadius="2" Background="{DynamicResource SwitchOff}" Margin="0,12,0,2">
+                                                <Border x:Name="MicLevel" HorizontalAlignment="Left" Width="0" CornerRadius="2" Background="{DynamicResource Accent}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <Button x:Name="MicTestButton" Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Test"
+                                                MinWidth="72" Click="OnTestMic" AutomationProperties.Name="Test microphone" />
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Keep the mic ready" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="Many mics need half a second to start, and drop your first words. Kept ready, the next dictation hears them. Windows shows the mic icon meanwhile; nothing is sent until you hold the key." />
+                                        </StackPanel>
+                                        <Border Grid.Column="1" Style="{StaticResource SegmentTrack}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <RadioButton x:Name="MicReadyDictating" Style="{StaticResource Segment}" GroupName="MicReady" Content="Only while dictating" Checked="OnChanged" />
+                                                <RadioButton x:Name="MicReadyAfterUse" Style="{StaticResource Segment}" GroupName="MicReady" Content="10 min" Checked="OnChanged" />
+                                                <RadioButton x:Name="MicReadyAlways" Style="{StaticResource Segment}" GroupName="MicReady" Content="Always" Checked="OnChanged" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Tick when the mic starts" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="When the mic wasn't ready, a soft tick says it's listening now." />
+                                        </StackPanel>
+                                        <CheckBox x:Name="ReadySoundBox" Grid.Column="1" Style="{StaticResource Switch}" Checked="OnChanged" Unchecked="OnChanged"
+                                                  AutomationProperties.Name="Tick when the mic starts" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource SectionLabel}" Text="Voice check" />
+                            <Border Style="{StaticResource Group}">
+                                <StackPanel>
+                                    <StackPanel Margin="16,14,16,16">
+                                        <TextBlock x:Name="CheckStep" Style="{StaticResource RowNote}" Margin="0" Text="Sentence 1 of 8 · read it aloud" />
+                                        <TextBlock x:Name="CheckSentence" FontFamily="{StaticResource DisplayFont}" FontSize="19" FontWeight="SemiBold"
+                                                   TextWrapping="Wrap" LineHeight="26" Margin="0,8,0,0" />
+                                        <Border x:Name="CheckLevelTrack" Height="4" CornerRadius="2" Background="{DynamicResource SwitchOff}" Margin="0,14,0,0">
+                                            <Border x:Name="CheckLevel" HorizontalAlignment="Left" Width="0" CornerRadius="2" Background="{DynamicResource Accent}" />
+                                        </Border>
+                                        <WrapPanel Margin="0,16,0,0">
+                                            <Button x:Name="CheckRecordButton" Style="{StaticResource PrimaryButton}" Content="Record" MinWidth="96" Margin="0,0,10,0"
+                                                    Click="OnCheckRecord" AutomationProperties.Name="Record this sentence" />
+                                            <Button x:Name="CheckRunButton" Style="{StaticResource SecondaryButton}" Height="34" Content="Run check" Margin="0,0,10,0"
+                                                    Click="OnCheckRun" AutomationProperties.Name="Run voice check" />
+                                            <Button x:Name="CheckDeleteButton" Style="{StaticResource SecondaryButton}" Height="34" Content="Delete recordings"
+                                                    Click="OnCheckDelete" AutomationProperties.Name="Delete voice check recordings" />
+                                        </WrapPanel>
+                                        <TextBlock x:Name="CheckStatus" Style="{StaticResource RowNote}" Margin="0,12,0,0"
+                                                   Text="Read 8 short sentences. Dhun runs them through both engines and shows which one understands you best." />
+                                    </StackPanel>
+                                    <StackPanel x:Name="CheckResults" Visibility="Collapsed" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Style="{StaticResource Footnote}"
+                                       Text="Recordings stay on this PC until you delete them. A check costs about one cent." />
+                        </StackPanel>
+
+                        <!-- Dictionary -->
+                        <StackPanel x:Name="PageDictionary" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource PageTitle}" Text="Dictionary" />
+                            <TextBlock Style="{StaticResource PageLead}" Text="Names, acronyms and terms Dhun should spell your way." />
+
+                            <Border Style="{StaticResource Group}" Margin="0,28,0,0">
+                                <StackPanel>
+                                    <Grid>
+                                        <TextBox x:Name="VocabBox" Style="{StaticResource BareTextArea}" AcceptsReturn="True" Height="300" Padding="16,14"
+                                                 VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap" TextChanged="OnVocabChanged" AutomationProperties.Name="Dictionary" />
+                                        <!-- Placeholder: TextBox has none. The TextBox padding plus its 2 px text inset. -->
+                                        <TextBlock x:Name="VocabPlaceholder" Margin="18,14,0,0" IsHitTestVisible="False" FontSize="13.5" LineHeight="18"
+                                                   Foreground="{DynamicResource TextTertiary}" Text="Anya Okafor&#10;Kubernetes&#10;PostgreSQL" />
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" Margin="0" />
+                                    <DockPanel Margin="16,11">
+                                        <TextBlock x:Name="VocabCount" DockPanel.Dock="Right" FontFamily="{StaticResource SmallFont}" FontSize="12"
+                                                   Foreground="{DynamicResource TextSecondary}" Text="0 of 100" />
+                                        <TextBlock FontFamily="{StaticResource SmallFont}" FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                                                   Text="One term per line." />
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource SectionLabel}" Text="Learned from your fixes" />
+                            <Border Style="{StaticResource Group}">
+                                <StackPanel>
+                                    <StackPanel x:Name="LearnedList" />
+                                    <TextBlock x:Name="LearnedEmpty" Style="{StaticResource RowNote}" Margin="16,14"
+                                               Text="Nothing yet. Fix a misheard word right after a paste, and Dhun remembers the spelling." />
+                                    <Border Style="{StaticResource Divider}" Margin="0" />
+                                    <DockPanel Margin="16,11">
+                                        <Button x:Name="ForgetLearnedButton" DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="Forget all"
+                                                Click="OnForgetLearned" AutomationProperties.Name="Forget all learned fixes" />
+                                        <TextBlock FontFamily="{StaticResource SmallFont}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
+                                                   VerticalAlignment="Center" Margin="0,0,16,0"
+                                                   Text="Each fix goes to Gemini with your dictations as spelling help, while Learn from your fixes is on." />
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- History -->
+                        <StackPanel x:Name="PageHistory" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource PageTitle}" Text="History" />
+                            <TextBlock Style="{StaticResource PageLead}" Text="Your last 50 dictations, encrypted for your Windows account. Off until you turn it on." />
+
+                            <Border Style="{StaticResource Group}" Margin="0,28,0,0">
+                                <StackPanel>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Keep history" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="Turning it off deletes what's kept." />
+                                        </StackPanel>
+                                        <CheckBox x:Name="KeepHistoryBox" Grid.Column="1" Style="{StaticResource Switch}" Checked="OnChanged" Unchecked="OnChanged"
+                                                  AutomationProperties.Name="Keep history" />
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Try the last dictation again" />
+                                            <TextBlock x:Name="RetryNote" Style="{StaticResource RowNote}" Text="Runs the same recording through Live and puts the result on the clipboard." />
+                                        </StackPanel>
+                                        <Button x:Name="RetryButton" Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Try again" Click="OnRetry"
+                                                AutomationProperties.Name="Try the last dictation again with Live" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Grid Margin="0,28,0,10">
+                                <TextBox x:Name="HistorySearch" Height="34" Padding="34,7,10,7" TextChanged="OnHistorySearch" AutomationProperties.Name="Search history" />
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="13" HorizontalAlignment="Left" Margin="12,0,0,0"
+                                           Foreground="{DynamicResource TextTertiary}" IsHitTestVisible="False" />
+                            </Grid>
+                            <Border x:Name="HistoryGroup" Style="{StaticResource Group}">
+                                <StackPanel x:Name="HistoryList" />
+                            </Border>
+                            <TextBlock x:Name="HistoryEmpty" Style="{StaticResource Footnote}" Margin="2,4,16,0" Visibility="Collapsed" />
+                            <Button x:Name="ClearHistoryButton" Style="{StaticResource SecondaryButton}" Content="Clear history" HorizontalAlignment="Left"
+                                    Margin="0,16,0,0" Click="OnClearHistory" />
+                        </StackPanel>
+
+                        <!-- General -->
+                        <StackPanel x:Name="PageGeneral" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource PageTitle}" Text="General" />
+                            <TextBlock Style="{StaticResource PageLead}" Text="Your Gemini key, and how Dhun starts and looks." />
+
+                            <TextBlock Style="{StaticResource SectionLabel}" Text="Gemini API key" />
+                            <Border Style="{StaticResource Group}">
+                                <StackPanel>
+                                    <Grid Style="{StaticResource Row}">
+                                        <StackPanel>
+                                            <DockPanel>
+                                                <Button x:Name="TestKeyButton" DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Height="34"
+                                                        Content="Test" MinWidth="72" Margin="10,0,0,0" Click="OnTestKey" />
+                                                <PasswordBox x:Name="ApiKeyBox" PasswordChanged="OnKeyChanged" AutomationProperties.Name="API key" />
+                                            </DockPanel>
+                                            <StackPanel x:Name="KeyStatus" Orientation="Horizontal" Margin="1,10,0,0" Visibility="Collapsed">
+                                                <TextBlock x:Name="KeyStatusIcon" Style="{StaticResource Icon}" FontSize="12" />
+                                                <TextBlock x:Name="KeyStatusText" FontSize="12.5" Margin="7,0,0,0" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <TextBlock Style="{StaticResource RowNote}" Margin="1,10,0,0"
+                                                       Text="Encrypted for your Windows account, so only you can read it on this PC." />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Get a key" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="Create one in Google AI Studio. It takes a minute." />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Click="OnOpenAiStudio" AutomationProperties.Name="Open Google AI Studio">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="AI Studio" />
+                                                <TextBlock Style="{StaticResource Icon}" Text="&#xE8A7;" FontSize="10" Margin="7,1,0,0" Foreground="{DynamicResource TextSecondary}" />
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Style="{StaticResource Footnote}"
+                                       Text="Use a key from a project with billing on. On the free tier, Google may use your audio to improve its products." />
+
+                            <TextBlock Style="{StaticResource SectionLabel}" Text="System" />
+                            <Border Style="{StaticResource Group}">
+                                <StackPanel>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Launch at sign-in" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="Starts quietly in the system tray." />
+                                        </StackPanel>
+                                        <CheckBox x:Name="StartupBox" Grid.Column="1" Style="{StaticResource Switch}" Checked="OnChanged" Unchecked="OnChanged"
+                                                  AutomationProperties.Name="Launch at sign-in" />
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource RowTitle}" Text="Appearance" VerticalAlignment="Center" />
+                                        <Border Grid.Column="1" Style="{StaticResource SegmentTrack}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <RadioButton x:Name="ThemeSystem" Style="{StaticResource Segment}" GroupName="Theme" Content="System"
+                                                             Tag="{x:Static settings:ThemePreference.System}" Checked="OnChanged" />
+                                                <RadioButton x:Name="ThemeLight" Style="{StaticResource Segment}" GroupName="Theme" Content="Light"
+                                                             Tag="{x:Static settings:ThemePreference.Light}" Checked="OnChanged" />
+                                                <RadioButton x:Name="ThemeDark" Style="{StaticResource Segment}" GroupName="Theme" Content="Dark"
+                                                             Tag="{x:Static settings:ThemePreference.Dark}" Checked="OnChanged" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- About -->
+                        <StackPanel x:Name="PageAbout" Visibility="Collapsed">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="64" Height="64" CornerRadius="15" Background="{DynamicResource TileBg}" BorderBrush="{DynamicResource TileBorder}" BorderThickness="1">
+                                    <Viewbox Width="40" Height="40">
+                                        <Canvas Width="32" Height="32">
+                                            <Path Data="{StaticResource MarkBeakShape}" Fill="#F2B705" />
+                                            <Path Data="{StaticResource MarkHead}" Fill="#F5F5F7" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Border>
+                                <StackPanel Margin="18,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Dhun" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="VersionText" Style="{StaticResource RowNote}" Text="Version 0.1 · Preview" />
+                                    <TextBlock Style="{StaticResource RowNote}" Text="Designed and engineered by Rabin Singh" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <TextBlock Style="{StaticResource SectionLabel}" Text="Details" />
+                            <Border Style="{StaticResource Group}">
+                                <StackPanel>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource RowTitle}" Text="Speech model" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="ModelText" Grid.Column="1" FontSize="13" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <Grid Style="{StaticResource Row}">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Privacy" />
+                                            <TextBlock Style="{StaticResource RowNote}"
+                                                       Text="Your key is encrypted for your Windows account. Transcripts never go in the log. Dhun keeps your recent dictations in memory until it quits, saves them only if you turn on History, and keeps the words you correct as learned fixes. Usage counts hold numbers, never words." />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource SectionLabel}" Text="Troubleshooting" />
+                            <Border Style="{StaticResource Group}">
+                                <StackPanel>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Logs" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="Timings and errors. Never your words or your key." />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Open folder" Click="OnOpenLogs"
+                                                AutomationProperties.Name="Open log folder" />
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="Settings file" />
+                                            <TextBlock Style="{StaticResource RowNote}" Text="Where your preferences and usage counts are stored." />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Open folder" Click="OnOpenSettingsFolder"
+                                                AutomationProperties.Name="Open settings folder" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

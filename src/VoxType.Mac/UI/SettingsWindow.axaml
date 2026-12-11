@@ -1,0 +1,185 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="VoxType.Mac.UI.SettingsWindow"
+        Title="Dhun Settings"
+        Width="560" Height="720" MinWidth="480" MinHeight="520"
+        WindowStartupLocation="CenterScreen">
+    <Window.Styles>
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Opacity" Value="0.6" />
+            <Setter Property="Margin" Value="4,22,0,6" />
+        </Style>
+        <Style Selector="Border.group">
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="16,12" />
+            <Setter Property="Background" Value="{DynamicResource GroupBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GroupBorder}" />
+            <Setter Property="BorderThickness" Value="0.5" />
+        </Style>
+        <Style Selector="TextBlock.note">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Opacity" Value="0.65" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.title">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Medium" />
+        </Style>
+        <!-- Ink marks the primary button: black in light, white in dark. -->
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="{DynamicResource Ink}" />
+            <Setter Property="Foreground" Value="{DynamicResource Paper}" />
+        </Style>
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Ink}" />
+            <Setter Property="Foreground" Value="{DynamicResource Paper}" />
+            <Setter Property="Opacity" Value="0.85" />
+        </Style>
+    </Window.Styles>
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="GroupBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="GroupBorder" Color="#1F000000" />
+                    <SolidColorBrush x:Key="Ink" Color="#1A1A1C" />
+                    <SolidColorBrush x:Key="Paper" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="WindowBackground" Color="#F2F2F4" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="GroupBackground" Color="#232326" />
+                    <SolidColorBrush x:Key="GroupBorder" Color="#24FFFFFF" />
+                    <SolidColorBrush x:Key="Ink" Color="#F2F2F4" />
+                    <SolidColorBrush x:Key="Paper" Color="#1A1A1C" />
+                    <SolidColorBrush x:Key="WindowBackground" Color="#161618" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <ScrollViewer Background="{DynamicResource WindowBackground}">
+        <StackPanel Margin="24,20,24,28">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Viewbox Width="34" Height="34" VerticalAlignment="Center">
+                    <Canvas Width="32" Height="32">
+                        <Path x:Name="MarkBeak" Fill="#F2B705" />
+                        <Path x:Name="MarkHead" Fill="{DynamicResource Ink}" />
+                    </Canvas>
+                </Viewbox>
+                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="Dhun" FontSize="20" FontWeight="SemiBold" />
+                    <TextBlock x:Name="Status" Classes="note" />
+                </StackPanel>
+                <TextBlock x:Name="Version" Grid.Column="2" Classes="note" VerticalAlignment="Top" />
+            </Grid>
+
+            <StackPanel>
+                <TextBlock Classes="section" Text="PERMISSIONS" />
+                <Border Classes="group">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                                <TextBlock Classes="title" Text="Accessibility" />
+                                <TextBlock x:Name="AccessibilityNote" Classes="note" />
+                            </StackPanel>
+                            <Button x:Name="AccessibilityButton" Grid.Column="1" Classes="primary" Content="Open Settings" VerticalAlignment="Center"
+                                    Margin="12,0,0,0" Click="OnOpenAccessibility" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                                <TextBlock Classes="title" Text="Microphone" />
+                                <TextBlock Classes="note" Text="macOS asks the first time you dictate. If Dhun only hears silence, allow it here." />
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="Open Settings" VerticalAlignment="Center" Margin="12,0,0,0"
+                                    Click="OnOpenMicrophone" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <TextBlock Classes="section" Text="DICTATION" />
+            <Border Classes="group">
+                <StackPanel Spacing="14">
+                    <StackPanel Spacing="6">
+                        <RadioButton x:Name="PrivateEngine" GroupName="Engine" IsCheckedChanged="OnEngineChanged">
+                            <StackPanel>
+                                <TextBlock Classes="title" Text="Private" />
+                                <TextBlock Classes="note" Text="Runs on this Mac. Nothing leaves it, no key, free." />
+                            </StackPanel>
+                        </RadioButton>
+                        <Grid ColumnDefinitions="*,Auto" Margin="28,0,0,0">
+                            <StackPanel Spacing="6" VerticalAlignment="Center">
+                                <TextBlock x:Name="PrivateStatus" Classes="note" />
+                                <ProgressBar x:Name="PrivateProgress" Minimum="0" Maximum="1" Height="4" IsVisible="False" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <Button x:Name="PrivateDownload" Classes="primary" Click="OnPrivateDownload" />
+                                <Button x:Name="PrivateRemove" Content="Remove" Click="OnPrivateRemove" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                    <RadioButton x:Name="LiveEngine" GroupName="Engine" IsCheckedChanged="OnEngineChanged">
+                        <StackPanel>
+                            <TextBlock Classes="title" Text="Live" />
+                            <TextBlock Classes="note" Text="Google Gemini. Words appear while you talk. Needs a Gemini key." />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="EconomyEngine" GroupName="Engine" IsCheckedChanged="OnEngineChanged">
+                        <StackPanel>
+                            <TextBlock Classes="title" Text="Economy" />
+                            <TextBlock Classes="note" Text="Google Gemini Flash-Lite writes it up when you let go. Needs a Gemini key." />
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Classes="section" Text="GEMINI API KEY (LIVE AND ECONOMY)" />
+            <Border Classes="group">
+                <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBox x:Name="ApiKeyBox" PasswordChar="•" Watermark="Paste your key" />
+                        <Button Grid.Column="1" x:Name="SaveKey" Classes="primary" Content="Save" Margin="8,0,0,0" Click="OnSaveKey" />
+                    </Grid>
+                    <TextBlock x:Name="KeyStatus" Classes="note"
+                               IsVisible="{Binding #KeyStatus.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Button Content="Get a free key" Click="OnGetKey" />
+                        <Button x:Name="RemoveKey" Content="Remove key" Click="OnRemoveKey" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Classes="section" Text="KEYS" />
+            <Border Classes="group">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="title" Text="Dictation key" VerticalAlignment="Center" />
+                        <ComboBox x:Name="TriggerBox" Grid.Column="1" MinWidth="170" SelectionChanged="OnTriggerChanged" />
+                    </Grid>
+                    <TextBlock Classes="note" TextWrapping="Wrap"
+                               Text="Hold it and talk; let go to paste. Double-tap for hands-free, Esc cancels. Shift + the key pastes your last dictation again. If you pick Fn, set System Settings > Keyboard > &quot;Press 🌐 key to&quot; to Do Nothing." />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Classes="section" Text="GENERAL" />
+            <Border Classes="group">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="title" Text="Start Dhun at login" VerticalAlignment="Center" />
+                        <ToggleSwitch x:Name="StartAtLogin" Grid.Column="1" OnContent="" OffContent="" IsCheckedChanged="OnStartAtLoginChanged" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="title" Text="Logs (timings and errors, never your words)" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        <Button Grid.Column="1" Content="Show" Click="OnShowLogs" Margin="12,0,0,0" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Classes="note" Margin="4,18,0,0"
+                       Text="Private mode uses NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0) to hear and S1-mini by Superwhisper to write. Live and Economy send your audio to Google." />
+            <TextBlock Classes="note" Margin="4,8,0,0" Text="Designed and engineered by Rabin Singh." />
+        </StackPanel>
+    </ScrollViewer>
+</Window>

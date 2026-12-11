@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\VoxType.Core\VoxType.Core.csproj" />
+    <!-- Private mode exactly as the app runs it (the `private` engine), and its grounded sampler for the writer experiments. -->
+    <ProjectReference Include="..\..\src\VoxType.Local\VoxType.Local.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Bench v2 only: decoding downloaded FLAC/WAV (Media Foundation) and resampling. -->
+    <PackageReference Include="NAudio.Core" Version="3.1.0" />
+    <PackageReference Include="NAudio.Wasapi" Version="3.1.0" />
+    <!-- Bench v2 only: local engines (Parakeet, Whisper) on the CPU, the way Handy-class apps run them. -->
+    <PackageReference Include="org.k2fsa.sherpa.onnx" Version="1.13.8" />
+    <!-- Bench v2 only: small local writer models (GGUF) that turn spoken words into written text, through llama.cpp. -->
+    <PackageReference Include="LLamaSharp" Version="0.30.0" />
+    <PackageReference Include="LLamaSharp.Backend.Cpu" Version="0.30.0" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- sherpa-onnx ships native libraries for every platform; this tool only runs on 64-bit Windows. -->
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+
+</Project>

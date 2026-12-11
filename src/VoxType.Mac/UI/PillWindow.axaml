@@ -1,0 +1,29 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="VoxType.Mac.UI.PillWindow"
+        Title="Dhun"
+        SystemDecorations="None"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        CanResize="False"
+        ShowActivated="False"
+        Focusable="False"
+        SizeToContent="WidthAndHeight">
+    <!-- Always dark, like the Windows pill: ink capsule, paper text, Dhun yellow only on the voice bars. -->
+    <Border x:Name="Capsule" CornerRadius="21" Background="#F21C1C1F" BorderBrush="#30FFFFFF" BorderThickness="0.5"
+            Padding="16,11" MinHeight="42" MinWidth="60">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <StackPanel x:Name="Bars" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center" Height="18">
+                <Border Width="3" Height="4" CornerRadius="1.5" Background="#F2B705" VerticalAlignment="Center" />
+                <Border Width="3" Height="4" CornerRadius="1.5" Background="#F2B705" VerticalAlignment="Center" />
+                <Border Width="3" Height="4" CornerRadius="1.5" Background="#F2B705" VerticalAlignment="Center" />
+                <Border Width="3" Height="4" CornerRadius="1.5" Background="#F2B705" VerticalAlignment="Center" />
+                <Border Width="3" Height="4" CornerRadius="1.5" Background="#F2B705" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock x:Name="Message" Foreground="#F2F2F4" FontSize="13" VerticalAlignment="Center" MaxWidth="420"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+    </Border>
+</Window>

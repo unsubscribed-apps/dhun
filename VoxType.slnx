@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/VoxType.App/VoxType.App.csproj" />
+    <Project Path="src/VoxType.Core/VoxType.Core.csproj" />
+    <Project Path="src/VoxType.Local/VoxType.Local.csproj" />
+    <Project Path="src/VoxType.Mac/VoxType.Mac.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/VoxType.Core.Tests/VoxType.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/VoxType.Bench/VoxType.Bench.csproj" />
+    <Project Path="tools/VoxType.Probe/VoxType.Probe.csproj" />
+    <Project Path="tools/VoxType.TestPad/VoxType.TestPad.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Dhun for macOS: a menu bar app on the same Core and Private mode as Windows. Plain net10.0 with Avalonia for the UI, so
+    it builds and packages on any OS (scripts/package/build.ps1 makes Dhun.app); the few macOS calls (pasteboard,
+    frontmost app, Keychain, Accessibility) are P/Invokes in Platform/.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Dhun</AssemblyName>
+    <RootNamespace>VoxType.Mac</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\VoxType.Core\VoxType.Core.csproj" />
+    <ProjectReference Include="..\VoxType.Local\VoxType.Local.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.22" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.22" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.22" />
+    <!-- The global hotkey and Cmd+V (CGEventTap and CGEventPost through libuiohook). -->
+    <PackageReference Include="SharpHook" Version="8.0.0" />
+    <!-- The microphone (PortAudio on Core Audio), the same binding sherpa-onnx's own macOS examples use. -->
+    <PackageReference Include="PortAudioSharp2" Version="1.0.6" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Bundle files, used by scripts/package/MacBundle.cs, not by the app at run time. -->
+    <None Include="Bundle\**" />
+  </ItemGroup>
+
+</Project>

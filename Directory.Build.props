@@ -1,0 +1,14 @@
+<Project>
+  <!-- One version for every project. CI stamps the commit into the informational version, which About and the log show. -->
+  <PropertyGroup>
+    <Version>0.2.1</Version>
+    <Product>Dhun</Product>
+    <Authors>Rabin Singh</Authors>
+    <Company>Rabin Singh</Company>
+    <Copyright>Copyright © 2026 Rabin Singh</Copyright>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <!-- Shipped binaries must not carry the build machine's paths (and so its user name): Release builds and CI map them. -->
+    <PathMap Condition="'$(CI)' == 'true' Or '$(Configuration)' == 'Release'">$(MSBuildThisFileDirectory)=/dhun/</PathMap>
+  </PropertyGroup>
+</Project>

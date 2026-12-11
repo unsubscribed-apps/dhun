@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Restore
+        run: dotnet restore
+      - name: Build (Release, warnings are errors in src)
+        run: dotnet build -c Release --no-restore
+      - name: Test
+        run: dotnet test -c Release --no-build --verbosity normal
+
+  # The Mac app is built on Windows for release (scripts/package/build.ps1); this checks it on a real Mac (Apple Silicon).
+  # It covers everything but what needs a person: the Accessibility switch, the mic prompt, and a real key press.
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Publish as shipped (Apple Silicon, single file)
+        run: dotnet publish src/VoxType.Mac/VoxType.Mac.csproj -c Release -r osx-arm64 --self-contained -p:PublishSingleFile=true -p:DebugType=none -o out
+      - name: Every binary is signed (Apple Silicon runs nothing else)
+        run: |
+          codesign --verify --verbose out/Dhun
+          dotnet run scripts/package/MachO.cs -- out
+      - name: Bundle and unpack
+        run: |
+          dotnet run scripts/package/MacBundle.cs -- out 0.0.0-ci src/VoxType.Mac/Bundle/Dhun.icns Dhun-mac.tar.gz
+          mkdir unpacked && tar -xzf Dhun-mac.tar.gz -C unpacked
+          plutil -lint unpacked/Dhun.app/Contents/Info.plist
+          test -x unpacked/Dhun.app/Contents/MacOS/Dhun
+      - name: Self-test (pasteboard, Keychain, front app, native libraries)
+        run: unpacked/Dhun.app/Contents/MacOS/Dhun --self-test
+
+      # Private mode end to end: the models (1.1 GB, cached between runs), then a real recording heard and written.
+      - uses: actions/cache@v4
+        with:
+          path: ~/Library/Application Support/Dhun/models
+          key: private-models-${{ hashFiles('src/VoxType.Local/LocalModels.cs') }}
+      - name: Install Private mode
+        run: unpacked/Dhun.app/Contents/MacOS/Dhun --install-private
+      - name: Private mode dictation
+        run: unpacked/Dhun.app/Contents/MacOS/Dhun --self-test samples/hello.wav 2>/dev/null
+
+      # The app itself, opened like a user would: it must start, stay up and draw its Settings window.
+      - name: Launch Dhun.app
+        run: |
+          open unpacked/Dhun.app
+          sleep 25
+          pgrep -x Dhun
+          screencapture -x dhun-screen.png
+          grep "started on macOS" "$HOME/Library/Application Support/Dhun/logs/dhun.log"
+          ! ls "$HOME/Library/Application Support/Dhun/logs"/crash-*.txt 2>/dev/null
+          pkill -x Dhun
+      - name: Keep the screenshot, the log and the build
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dhun-mac
+          path: |
+            dhun-screen.png
+            ~/Library/Application Support/Dhun/logs/
+            Dhun-mac.tar.gz

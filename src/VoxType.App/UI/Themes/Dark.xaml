@@ -1,0 +1,75 @@
+<!-- Ink: the dark palette. Same keys as Light.xaml. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Color x:Key="WindowColor">#1E1E20</Color>
+    <Color x:Key="ShadowColor">#000000</Color>
+
+    <!-- Surfaces -->
+    <SolidColorBrush x:Key="CanvasBg" Color="#1E1E20" />
+    <SolidColorBrush x:Key="SidebarBg" Color="#18181A" />
+    <SolidColorBrush x:Key="PaneLine" Color="#2C2C30" />
+    <SolidColorBrush x:Key="GroupBg" Color="#262629" />
+    <SolidColorBrush x:Key="GroupBorder" Color="#2F2F33" />
+    <SolidColorBrush x:Key="Separator" Color="#333337" />
+    <SolidColorBrush x:Key="RaisedBg" Color="#2B2B2E" />
+    <SolidColorBrush x:Key="RaisedBorder" Color="#3D3D42" />
+
+    <!-- Text -->
+    <SolidColorBrush x:Key="TextPrimary" Color="#F5F5F7" />
+    <SolidColorBrush x:Key="TextSecondary" Color="#A1A1A6" />
+    <SolidColorBrush x:Key="TextTertiary" Color="#77777D" />
+    <SolidColorBrush x:Key="TextOnInk" Color="#1C1C1E" />
+
+    <!-- Ink: in the dark, ink is white -->
+    <SolidColorBrush x:Key="Ink" Color="#F5F5F7" />
+    <SolidColorBrush x:Key="InkHover" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="InkPressed" Color="#D1D1D6" />
+
+    <!-- Controls -->
+    <SolidColorBrush x:Key="ControlBg" Color="#333336" />
+    <SolidColorBrush x:Key="ControlHover" Color="#3A3A3E" />
+    <SolidColorBrush x:Key="ControlPressed" Color="#2E2E31" />
+    <SolidColorBrush x:Key="ControlBorder" Color="#414146" />
+    <SolidColorBrush x:Key="FieldBg" Color="#1E1E20" />
+    <SolidColorBrush x:Key="FieldBorder" Color="#3A3A3E" />
+    <SolidColorBrush x:Key="FieldBorderHover" Color="#4C4C51" />
+    <SolidColorBrush x:Key="FocusRing" Color="#F5F5F7" />
+    <SolidColorBrush x:Key="FocusHalo" Color="#29F5F5F7" />
+
+    <!-- Navigation and selection -->
+    <SolidColorBrush x:Key="NavHover" Color="#0DFFFFFF" />
+    <SolidColorBrush x:Key="NavSelected" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="RowHover" Color="#0AFFFFFF" />
+    <SolidColorBrush x:Key="SegmentTrackFill" Color="#1C1C1E" />
+    <SolidColorBrush x:Key="SegmentThumb" Color="#3E3E42" />
+    <SolidColorBrush x:Key="SegmentThumbBorder" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="ItemHover" Color="#36363A" />
+    <SolidColorBrush x:Key="ItemSelected" Color="#3B3B3F" />
+
+    <!-- Switch -->
+    <SolidColorBrush x:Key="SwitchOff" Color="#3E3E43" />
+    <SolidColorBrush x:Key="SwitchOffHover" Color="#48484D" />
+    <SolidColorBrush x:Key="SwitchKnob" Color="#E5E5EA" />
+    <SolidColorBrush x:Key="SwitchKnobOn" Color="#1C1C1E" />
+
+    <!-- Keycaps -->
+    <SolidColorBrush x:Key="KeycapBg" Color="#2E2E31" />
+    <SolidColorBrush x:Key="KeycapBorder" Color="#3F3F44" />
+    <SolidColorBrush x:Key="KeycapEdge" Color="#141416" />
+    <SolidColorBrush x:Key="KeycapInk" Color="#D8D8DC" />
+
+    <!-- Accent and status -->
+    <SolidColorBrush x:Key="Accent" Color="#F2B705" />
+    <SolidColorBrush x:Key="Success" Color="#4CC57E" />
+    <SolidColorBrush x:Key="Danger" Color="#FF6B60" />
+
+    <!-- Chrome -->
+    <SolidColorBrush x:Key="ThumbFill" Color="#4A4A4F" />
+    <SolidColorBrush x:Key="CaptionHover" Color="#14FFFFFF" />
+
+    <!-- Brand -->
+    <SolidColorBrush x:Key="MarkBody" Color="#F5F5F7" />
+    <SolidColorBrush x:Key="MarkBeak" Color="#F2B705" />
+    <SolidColorBrush x:Key="TileBg" Color="#2A2A2D" />
+    <SolidColorBrush x:Key="TileBorder" Color="#3A3A3E" />
+</ResourceDictionary>

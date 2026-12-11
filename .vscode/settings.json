@@ -1,0 +1,11 @@
+{
+  // Terminals opened before the .NET SDK install don't see it on PATH; this keeps workspace terminals working.
+  "terminal.integrated.env.windows": {
+    "PATH": "C:\\Program Files\\dotnet;${env:PATH}"
+  },
+  "dotnet.defaultSolution": "VoxType.slnx",
+  "files.exclude": {
+    "**/bin": true,
+    "**/obj": true
+  }
+}

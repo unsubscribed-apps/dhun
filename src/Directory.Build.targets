@@ -1,0 +1,17 @@
+<Project>
+  <!--
+    LLamaSharp.Backend.Cpu copies every OS's native runtimes (Linux, Windows and macOS, about 100 MB) when the project that
+    references it, VoxType.Local, builds without a runtime identifier. A publish for one runtime keeps only its own folder.
+    Its paths come out as runtimes\\osx-arm64\native\... (a doubled separator), so they're normalized before comparing.
+  -->
+  <Target Name="KeepOnlyThisRuntimesNativeFiles" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(RuntimeIdentifier)' != ''">
+    <ItemGroup>
+      <_ForeignRuntimeFile Include="@(ResolvedFileToPublish)"
+                           Condition="$([System.Text.RegularExpressions.Regex]::Replace('%(ResolvedFileToPublish.RelativePath)', '[\\/]+', '/').StartsWith('runtimes/'))
+                                      and !$([System.Text.RegularExpressions.Regex]::Replace('%(ResolvedFileToPublish.RelativePath)', '[\\/]+', '/').StartsWith('runtimes/$(RuntimeIdentifier)/'))" />
+      <ResolvedFileToPublish Remove="@(_ForeignRuntimeFile)" />
+    </ItemGroup>
+    <Error Condition="'@(ResolvedFileToPublish->AnyHaveMetadataValue('Filename', 'libllama'))' != 'true' and '@(ResolvedFileToPublish->AnyHaveMetadataValue('Filename', 'llama'))' != 'true'"
+           Text="This $(RuntimeIdentifier) publish has no llama.cpp library: Private mode couldn't write." />
+  </Target>
+</Project>
