@@ -29,7 +29,7 @@ Other keys:
 - Double-tap the key for hands-free dictation.
 - **Esc** cancels.
 
-To uninstall, go to Windows Settings > Apps > Installed apps > Dhun > Uninstall. Your settings stay in `%APPDATA%\Dhun`; delete that folder to remove everything.
+To uninstall, go to Windows Settings > Apps > Installed apps > Dhun > Uninstall. Your settings stay in `%APPDATA%\Dhun`, and Private mode's download, your logs and history in `%LOCALAPPDATA%\Dhun`. Delete both folders to remove everything.
 
 If you don't want to install anything, unzip [`Dhun-Windows-Portable.zip`](https://github.com/rabinsingh123/dhun/releases/latest/download/Dhun-Windows-Portable.zip) and run `Dhun.exe` from the folder.
 

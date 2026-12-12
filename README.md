@@ -11,9 +11,9 @@
 
 <p align="center">
   <a href="https://github.com/rabinsingh123/dhun/releases/latest/download/Dhun-Windows-Setup.exe"><b>Download for Windows</b></a>
-  &nbsp;·&nbsp;
+  &emsp;
   <a href="docs/install.md#mac-beta">Mac (beta)</a>
-  &nbsp;·&nbsp;
+  &emsp;
   <a href="docs/install.md">Install guide</a>
 </p>
 
@@ -44,7 +44,7 @@ Prices are Google's paid tier, billed to your key ([details](docs/cost.md)). Goo
 
 ## How well it hears
 
-Every engine is measured on Dhun Bench: 595 clips, from dictation scripts read by three Windows voices to accented conversation from 23 accent groups, audiobooks, noisy rooms and silence. On the dictation set, Private mode's word error rate was 2.1%, against 2.2% for Google's Gemini Live, and it typed nothing on 17 recordings of silence and noise. Method, every number and the caveats: [docs/bench.md](docs/bench.md).
+Every engine is measured on Dhun Bench: 595 clips, from dictation scripts read by three Windows voices to accented conversation from 23 accent groups, audiobooks, noisy rooms and silence. On the dictation set, Private mode's word error rate was 2.1% and Live mode's 2.2%, and Private typed nothing on 17 recordings of silence and noise. Method, every number and the caveats: [docs/bench.md](docs/bench.md).
 
 ## Install
 

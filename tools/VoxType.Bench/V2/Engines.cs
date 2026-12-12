@@ -282,8 +282,8 @@ internal sealed class GeminiBatchEngine(string apiKey) : IBenchEngine
 }
 
 /// <summary>
-/// Open models on this PC's CPU through sherpa-onnx: what Handy, OpenWhispr, VoiceInk and Superwhisper-class apps run.
-/// The whole clip after release, no cleanup: their text is what those apps paste.
+/// Open models on this PC's CPU through sherpa-onnx, the way local dictation usually runs them.
+/// The whole clip after release, no cleanup: the raw words a plain local transcriber would paste.
 /// </summary>
 internal sealed class SherpaEngine : IBenchEngine
 {

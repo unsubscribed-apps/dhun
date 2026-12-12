@@ -10,7 +10,7 @@
     <!-- Bench v2 only: decoding downloaded FLAC/WAV (Media Foundation) and resampling. -->
     <PackageReference Include="NAudio.Core" Version="3.1.0" />
     <PackageReference Include="NAudio.Wasapi" Version="3.1.0" />
-    <!-- Bench v2 only: local engines (Parakeet, Whisper) on the CPU, the way Handy-class apps run them. -->
+    <!-- Bench v2 only: local engines (Parakeet, Whisper) on the CPU. -->
     <PackageReference Include="org.k2fsa.sherpa.onnx" Version="1.13.8" />
     <!-- Bench v2 only: small local writer models (GGUF) that turn spoken words into written text, through llama.cpp. -->
     <PackageReference Include="LLamaSharp" Version="0.30.0" />
