@@ -1,13 +1,14 @@
 <#
 .SYNOPSIS
-    Builds Dhun for sharing: a Windows installer and Mac apps for Apple Silicon and Intel, all into dist/.
+    Builds Dhun for sharing: a Windows installer and the Mac beta for Apple Silicon, all into dist/.
 
 .DESCRIPTION
     1. Runs the tests.
     2. Windows: a self-contained win-x64 publish (no .NET needed on the PC), packed by Velopack into a per-user
        Setup.exe (no admin rights, Start menu entry, uninstall from Settings > Apps) and a portable zip.
-    3. Mac: a self-contained single-file publish per CPU, every arm64 binary's code signature checked (MachO.cs: Apple
-       Silicon refuses unsigned code), wrapped into Dhun.app and archived as .tar.gz (MacBundle.cs).
+    3. Mac: a self-contained single-file publish, every arm64 binary's code signature checked (MachO.cs: Apple Silicon
+       refuses unsigned code), wrapped into Dhun.app and archived as .tar.gz (MacBundle.cs). The Intel build hasn't
+       been tested on a real Mac, so it's only built with -MacIntel and isn't part of a release.
     4. SHA-256 checksums, and the install guide (docs/install.md).
 
     File names carry no version (the release does), so the README's links to releases/latest/download/<file> always
@@ -23,7 +24,8 @@
 param(
     [switch]$SkipTests,
     [switch]$SkipWindows,
-    [switch]$SkipMac
+    [switch]$SkipMac,
+    [switch]$MacIntel
 )
 
 $ErrorActionPreference = 'Stop'
@@ -74,7 +76,9 @@ try {
     }
 
     if (-not $SkipMac) {
-        foreach ($mac in @(@{ Rid = 'osx-arm64'; Name = 'AppleSilicon' }, @{ Rid = 'osx-x64'; Name = 'Intel' })) {
+        $macs = @(@{ Rid = 'osx-arm64'; Name = 'AppleSilicon' })
+        if ($MacIntel) { $macs += @{ Rid = 'osx-x64'; Name = 'Intel' } }
+        foreach ($mac in $macs) {
             Step "Mac ($($mac.Name)): publish"
             $out = Join-Path $artifacts "publish\$($mac.Rid)"
             Run 'Mac publish' {
@@ -97,7 +101,8 @@ try {
     $sums = Get-ChildItem $dist -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } | Sort-Object Name | ForEach-Object {
         "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)"
     }
-    [IO.File]::WriteAllLines((Join-Path $dist 'SHA256SUMS.txt'), [string[]]$sums)
+    # LF line endings, not Windows' CRLF: sha256sum -c (Linux) and shasum -a 256 -c (macOS) read a CR as part of the name.
+    [IO.File]::WriteAllText((Join-Path $dist 'SHA256SUMS.txt'), (($sums -join "`n") + "`n"))
 
     Step 'Done'
     Get-ChildItem $dist -File | ForEach-Object { '{0,8:N1} MB  {1}' -f ($_.Length / 1MB), $_.Name }
