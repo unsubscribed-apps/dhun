@@ -591,7 +591,7 @@
                             <Border Style="{StaticResource Group}">
                                 <StackPanel>
                                     <StackPanel Margin="16,14,16,16">
-                                        <TextBlock x:Name="CheckStep" Style="{StaticResource RowNote}" Margin="0" Text="Sentence 1 of 8 · read it aloud" />
+                                        <TextBlock x:Name="CheckStep" Style="{StaticResource RowNote}" Margin="0" Text="Sentence 1 of 8: read it aloud" />
                                         <TextBlock x:Name="CheckSentence" FontFamily="{StaticResource DisplayFont}" FontSize="19" FontWeight="SemiBold"
                                                    TextWrapping="Wrap" LineHeight="26" Margin="0,8,0,0" />
                                         <Border x:Name="CheckLevelTrack" Height="4" CornerRadius="2" Background="{DynamicResource SwitchOff}" Margin="0,14,0,0">
@@ -800,7 +800,7 @@
                                 </Border>
                                 <StackPanel Margin="18,0,0,0" VerticalAlignment="Center">
                                     <TextBlock Text="Dhun" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold" />
-                                    <TextBlock x:Name="VersionText" Style="{StaticResource RowNote}" Text="Version 0.1 · Preview" />
+                                    <TextBlock x:Name="VersionText" Style="{StaticResource RowNote}" Text="Version 0.1 (preview)" />
                                     <TextBlock Style="{StaticResource RowNote}" Text="Designed and engineered by Rabin Singh" />
                                 </StackPanel>
                             </StackPanel>

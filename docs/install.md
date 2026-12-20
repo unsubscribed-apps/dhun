@@ -9,13 +9,13 @@ It hears you in one of two ways, and you pick in Settings:
 
 **You don't need an API key.** Private mode works without one. A key is only for Live and Economy.
 
-Every download is on the [latest release](https://github.com/rabinsingh123/dhun/releases/latest), with a `SHA256SUMS.txt` to check them against.
+Every download is on the [latest release](https://github.com/unsubscribed-apps/dhun/releases/latest), with a `SHA256SUMS.txt` to check them against.
 
 ## Windows
 
 Windows 10 or 11, 64-bit. You don't need admin rights.
 
-1. Download and run [`Dhun-Windows-Setup.exe`](https://github.com/rabinsingh123/dhun/releases/latest/download/Dhun-Windows-Setup.exe).
+1. Download and run [`Dhun-Windows-Setup.exe`](https://github.com/unsubscribed-apps/dhun/releases/latest/download/Dhun-Windows-Setup.exe).
 2. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. Dhun isn't code-signed yet, so Windows doesn't know it.
 3. Dhun installs for your account only and opens its settings. Later, open it from the Start menu, or from the bird icon in the tray (bottom right).
 4. Pick how Dhun hears you:
@@ -31,13 +31,13 @@ Other keys:
 
 To uninstall, go to Windows Settings > Apps > Installed apps > Dhun > Uninstall. Your settings stay in `%APPDATA%\Dhun`, and Private mode's download, your logs and history in `%LOCALAPPDATA%\Dhun`. Delete both folders to remove everything.
 
-If you don't want to install anything, unzip [`Dhun-Windows-Portable.zip`](https://github.com/rabinsingh123/dhun/releases/latest/download/Dhun-Windows-Portable.zip) and run `Dhun.exe` from the folder.
+If you don't want to install anything, unzip [`Dhun-Windows-Portable.zip`](https://github.com/unsubscribed-apps/dhun/releases/latest/download/Dhun-Windows-Portable.zip) and run `Dhun.exe` from the folder.
 
 ## Mac (beta)
 
 The Mac app is new. It needs macOS 14 (Sonoma) or later and a Mac with Apple Silicon (M1 or newer: Apple menu > About This Mac shows the chip). Intel Macs aren't supported yet.
 
-1. Download [`Dhun-Mac-AppleSilicon.tar.gz`](https://github.com/rabinsingh123/dhun/releases/latest/download/Dhun-Mac-AppleSilicon.tar.gz) and double-click it. You get `Dhun.app` and a short how-to.
+1. Download [`Dhun-Mac-AppleSilicon.tar.gz`](https://github.com/unsubscribed-apps/dhun/releases/latest/download/Dhun-Mac-AppleSilicon.tar.gz) and double-click it. You get `Dhun.app` and a short how-to.
 2. Drag `Dhun.app` into **Applications**.
 3. Dhun isn't from the App Store or signed by Apple yet, so macOS blocks it the first time. Open **Terminal** and run:
 
@@ -62,14 +62,14 @@ After you install a new version, macOS may stop recognising Dhun in the Accessib
 
 To uninstall, quit Dhun from the menu bar. Then delete `/Applications/Dhun.app` and the folder `~/Library/Application Support/Dhun`.
 
-The Mac app shares the Windows app's speech engines, Private mode and safety checks: no lost dictations, and no text pasted from silence. It doesn't have some Windows extras yet: spelling hints from the screen, spoken edits ("scratch that"), learning from your fixes, history and Voice check. If something breaks, [open an issue](https://github.com/rabinsingh123/dhun/issues).
+The Mac app shares the Windows app's speech engines, Private mode and safety checks: no lost dictations, and no text pasted from silence. It doesn't have some Windows extras yet: spelling hints from the screen, spoken edits ("scratch that"), learning from your fixes, history and Voice check. If something breaks, [open an issue](https://github.com/unsubscribed-apps/dhun/issues).
 
 ## Gemini key (optional)
 
 1. Go to [aistudio.google.com/apikey](https://aistudio.google.com/apikey), sign in with a Google account and click **Create API key**.
 2. Paste the key into Dhun's Settings. Dhun keeps it encrypted: DPAPI on Windows, the Keychain on a Mac.
 
-On Google's free tier, Google may use what you send to improve its products, and people may review it. Use Private for anything sensitive. What each engine costs on a paid key: [docs/cost.md](https://github.com/rabinsingh123/dhun/blob/main/docs/cost.md).
+On Google's free tier, Google may use what you send to improve its products, and people may review it. Use Private for anything sensitive. What each engine costs on a paid key: [docs/cost.md](https://github.com/unsubscribed-apps/dhun/blob/main/docs/cost.md).
 
 ## What leaves your computer
 
@@ -88,4 +88,4 @@ On Google's free tier, Google may use what you send to improve its products, and
   - Windows: Settings > Privacy & security > Microphone.
   - Mac: System Settings > Privacy & Security > Microphone.
 - **The text went to the wrong place.** Click where it should go and paste it again: Alt + the key on Windows, Shift + the key on a Mac.
-- **Still stuck?** [Open an issue](https://github.com/rabinsingh123/dhun/issues) with what you did and what happened.
+- **Still stuck?** [Open an issue](https://github.com/unsubscribed-apps/dhun/issues) with what you did and what happened.

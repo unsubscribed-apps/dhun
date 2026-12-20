@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rabinsingh123/dhun/releases/latest/download/Dhun-Windows-Setup.exe"><b>Download for Windows</b></a>
+  <a href="https://github.com/unsubscribed-apps/dhun/releases/latest/download/Dhun-Windows-Setup.exe"><b>Download for Windows</b></a>
   &emsp;
   <a href="docs/install.md#mac-beta">Mac (beta)</a>
   &emsp;
@@ -50,7 +50,7 @@ Every engine is measured on Dhun Bench: 595 clips, from dictation scripts read b
 
 **Windows 10 or 11:**
 
-1. Download and run [`Dhun-Windows-Setup.exe`](https://github.com/rabinsingh123/dhun/releases/latest/download/Dhun-Windows-Setup.exe).
+1. Download and run [`Dhun-Windows-Setup.exe`](https://github.com/unsubscribed-apps/dhun/releases/latest/download/Dhun-Windows-Setup.exe).
 2. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. Dhun isn't code-signed yet.
 3. In Settings, click **Use Private mode**. It downloads once (1.1 GB) while you keep working.
 4. Hold **Right Ctrl**, talk, and let go. Prefer Caps Lock or Right Alt? Pick it in Settings.

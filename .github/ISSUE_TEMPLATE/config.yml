@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/unsubscribed-apps/dhun/security/advisories/new
+    about: Privately, so it can be fixed before anyone else knows about it.
+  - name: Suggest the next app
+    url: https://www.instagram.com/unsubscribed.apps/
+    about: Ideas for apps other than Dhun go to Instagram.

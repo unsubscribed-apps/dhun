@@ -105,7 +105,7 @@ internal partial class SettingsWindow : Window
         PillAtCursorBox.IsChecked = settings.PillAtCursor;
         KeepHistoryBox.IsChecked = settings.KeepHistory;
 
-        VersionText.Text = $"Version {CrashReport.Version} · Preview";
+        VersionText.Text = $"Version {CrashReport.Version} (preview)";
         NavHome.IsChecked = true;
         UpdateSummary();
         RefreshUsage();
@@ -153,7 +153,7 @@ internal partial class SettingsWindow : Window
             text.Children.Add(new TextBlock
             {
                 Style = (Style)FindResource("RowNote"),
-                Text = $"Gemini wrote “{fix.Heard}”{(fix.Count > 1 ? $" · fixed {fix.Count} times" : "")}",
+                Text = $"Gemini wrote “{fix.Heard}”{(fix.Count > 1 ? $", fixed {fix.Count} times" : "")}",
             });
             row.Children.Add(text);
             var remove = new Button { Style = (Style)FindResource("SecondaryButton"), Content = "Remove", VerticalAlignment = VerticalAlignment.Center };
@@ -514,7 +514,7 @@ internal partial class SettingsWindow : Window
             TextTrimming = TextTrimming.CharacterEllipsis,
             MaxHeight = 60, // three lines
         });
-        text.Children.Add(new TextBlock { Style = (Style)FindResource("RowNote"), Text = $"{When(entry.Time)} · {AppName(entry.App)} · {entry.Engine}" });
+        text.Children.Add(new TextBlock { Style = (Style)FindResource("RowNote"), Text = $"{When(entry.Time)}, {AppName(entry.App)}, {entry.Engine}" });
         row.Children.Add(text);
 
         var copy = new Button { Style = (Style)FindResource("SecondaryButton"), Content = "Copy", VerticalAlignment = VerticalAlignment.Center };
@@ -590,7 +590,7 @@ internal partial class SettingsWindow : Window
         }
         else
         {
-            CheckStep.Text = $"Sentence {_checkIndex + 1} of {cases.Count} · read it aloud, then press Stop";
+            CheckStep.Text = $"Sentence {_checkIndex + 1} of {cases.Count}: read it aloud, then press Stop";
             CheckSentence.Text = cases[_checkIndex].Spoken;
             CheckRecordButton.Content = _checkRecording is not null ? "Stop" : "Record";
         }
@@ -743,7 +743,7 @@ internal partial class SettingsWindow : Window
         foreach (var (engine, summary) in summaries)
         {
             CheckResults.Children.Add(new Border { Style = (Style)FindResource("Divider") });
-            var failures = summary.Failures > 0 ? $" · {summary.Failures} failed" : "";
+            var failures = summary.Failures > 0 ? $", {summary.Failures} failed" : "";
             CheckResults.Children.Add(ResultRow(engine.Name, $"{summary.Accuracy:P0}{failures}", $"{summary.MedianWait.TotalSeconds:0.0} s", $"${summary.CostPerHour:0.00}", header: false));
         }
 
@@ -1008,7 +1008,7 @@ internal partial class SettingsWindow : Window
     {
         var count = Terms(VocabBox.Text).Count;
         VocabPlaceholder.Visibility = VocabBox.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-        VocabCount.Text = count > MaxTerms ? $"{count} of {MaxTerms} · the first {MaxTerms} are used" : $"{count} of {MaxTerms}";
+        VocabCount.Text = count > MaxTerms ? $"{count} of {MaxTerms}. Only the first {MaxTerms} are used." : $"{count} of {MaxTerms}";
         PublishAfterTyping();
     }
 

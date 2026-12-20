@@ -1,0 +1,51 @@
+name: Something's wrong
+description: Dhun did something it shouldn't have, or didn't do something it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting this. Leave out anything private, and never paste your Gemini API key.
+  - type: dropdown
+    id: os
+    attributes:
+      label: Computer
+      options:
+        - Windows 11
+        - Windows 10
+        - Mac (Apple Silicon)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Dhun version
+      description: "Windows: Settings > About. Mac: the top of Settings."
+      placeholder: "0.2.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - Private
+        - Live
+        - Economy
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what Dhun did instead. Say which app you were typing into.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: >-
+        Dhun's logs hold timings and errors, never what you said.
+        Windows: open `%LOCALAPPDATA%\Dhun\logs` and drag the newest file in here.
+        Mac: Settings > Logs > Show.

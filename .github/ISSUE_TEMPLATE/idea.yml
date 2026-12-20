@@ -1,0 +1,19 @@
+name: Idea
+description: Something you'd like Dhun to do.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like Dhun to do?
+      description: What were you doing when you wanted it? The situation helps more than a solution.
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Computer
+      options:
+        - Windows
+        - Mac
+        - Both

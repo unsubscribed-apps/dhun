@@ -36,7 +36,7 @@ The product is called Dhun (Nepali for melody); early builds were called Myna, a
 
 ## Commands
 
-- Build: `dotnet build` · Test: `dotnet test`
+- Build with `dotnet build`, test with `dotnet test`.
 - Run the app: `dotnet run --project src/VoxType.App`
 - Probe Gemini without mic or UI: `dotnet run --project tools/VoxType.Probe -- samples/hello.wav [--model gemini-3.5-flash-lite] [--screen "text near the cursor"] [--style prompt] [--hold-ms 900] [--raw] [--verbatim] [--fast]`, or `-- --test-key`, or `-- --list-models`
 - Dhun Bench v2, the accuracy gate for any change to a model, prompt, cleanup or speech gate: `dotnet run --project tools/VoxType.Bench -- v2 prepare`, then `v2 run` (resumes; respects free-tier daily caps), then `v2 report`. 595 clips (dictation scripts in three Windows voices, LibriSpeech test-other, EdAcc accents, noise at 10 and 5 dB, no-speech clips) against Live, Economy, Gemini 3.5 Transcribe, Live without cleanup, and local Parakeet and Whisper. Method and results: `docs/bench.md`; caches in `%LOCALAPPDATA%\Dhun-bench-cache`, results in `.bench-results` (both untracked). Private-mode experiments on request: `--engines parakeet2,groq-turbo`, then writers on their saved words (`parakeet2+s1mini-g`: local writer, grounded) and the deletion check (`guard_parakeet2+s1mini-g`). The old 8-sentence bench is still `dotnet run --project tools/VoxType.Bench [-- <folder>]`; Settings > Microphone > Voice check records the user's own voice into `%LOCALAPPDATA%\Dhun\bench`.
